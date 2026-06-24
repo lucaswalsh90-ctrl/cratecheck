@@ -70,6 +70,13 @@ export interface PriceResult {
     | "rarity_estimate"
     | "none";
   note: string | null; // honesty line about data quality
+  /** Provenance for the trust panel — real Discogs supply/demand behind the number. */
+  provenance: {
+    numForSale: number;
+    haveCount: number;
+    wantCount: number;
+    lowestPrice: number | null;
+  } | null;
 }
 
 export type MatchConfidence = "confirmed" | "likely" | "album_only";

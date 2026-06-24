@@ -2,13 +2,27 @@ import { nanoid } from "nanoid";
 import { extractRecordFields } from "@/lib/anthropic";
 import { identifyPressings, decideConfidence } from "@/lib/identify";
 import { priceForPressing, valueRangeAcross } from "@/lib/pricing";
-import { getRelease } from "@/lib/discogs";
 import type { ExtractedFields, ScanResult } from "@/lib/types";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  // Abuse guard FIRST — before any Anthropic/Discogs spend.
+  const verdict = checkRateLimit(getClientIp(request));
+  if (!verdict.ok) {
+    return Response.json(
+      {
+        error:
+          verdict.reason === "daily"
+            ? "Daily scan limit reached. Try again tomorrow."
+            : "Slow down a moment — too many scans at once.",
+      },
+      { status: 429, headers: { "Retry-After": String(verdict.retryAfter ?? 60) } }
+    );
+  }
+
   let body: { images?: string[]; chosenReleaseId?: number };
   try {
     body = await request.json();
@@ -101,7 +115,7 @@ function emptyResult(extracted: ExtractedFields, message: string): ScanResult {
     extracted,
     bestMatch: null,
     alternates: [],
-    price: { byCondition: {}, headline: { low: null, median: null, high: null }, currency: "USD", source: "none", note: null },
+    price: { byCondition: {}, headline: { low: null, median: null, high: null }, currency: "USD", source: "none", note: null, provenance: null },
     confidence: "album_only",
     valueRange: null,
     narrowingPrompt: null,

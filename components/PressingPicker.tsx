@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import type { PressingCandidate } from "@/lib/types";
 
 function pressingTag(c: PressingCandidate): string {
@@ -53,16 +54,17 @@ export default function PressingPicker({
                   {c.catno ? ` · ${c.catno}` : ""}
                 </p>
               </div>
-              <div className="text-right shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 {loadingId === c.releaseId ? (
                   <span className="text-xs text-muted">…</span>
                 ) : c.lowestPrice != null ? (
-                  <span className="text-sm text-accent">
+                  <span className="text-sm text-gold tabular-nums">
                     ${c.lowestPrice.toLocaleString()}
                   </span>
                 ) : (
                   <span className="text-xs text-muted">—</span>
                 )}
+                {active && <Check className="w-4 h-4 text-accent" />}
               </div>
             </button>
           );

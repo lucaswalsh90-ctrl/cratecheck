@@ -89,6 +89,7 @@ export const DEMO_RESULT: ScanResult = {
     currency: "USD",
     source: "price_suggestions",
     note: null,
+    provenance: { numForSale: 412, haveCount: 41250, wantCount: 9800, lowestPrice: 38 },
   },
   confidence: "likely",
   valueRange: { low: 18, high: 38 },

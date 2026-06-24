@@ -4,7 +4,10 @@
 
 import type { ScanResult } from "./types";
 
-export const FREE_SCANS_PER_DAY = 3;
+// The scan is the funnel, not the product — keep the free cap generous (it only
+// bounds API cost). Money comes from affiliate links + the Pro portfolio, not gating scans.
+export const FREE_SCANS_PER_DAY = 6;
+export const FREE_CRATE_LIMIT = 25;
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -71,6 +74,12 @@ export function saveToCrate(result: ScanResult, value: number | null): void {
   const crate = getCrate().filter((c) => c.scanId !== item.scanId);
   crate.unshift(item);
   localStorage.setItem("cc_crate", JSON.stringify(crate.slice(0, 200)));
+}
+
+export function removeFromCrate(scanId: string): void {
+  if (typeof window === "undefined") return;
+  const crate = getCrate().filter((c) => c.scanId !== scanId);
+  localStorage.setItem("cc_crate", JSON.stringify(crate));
 }
 
 export function crateTotal(): number {

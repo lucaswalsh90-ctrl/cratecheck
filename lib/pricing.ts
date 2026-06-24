@@ -27,6 +27,13 @@ export async function priceForPressing(
 
   const values = Object.values(byCondition).filter((v): v is number => v != null);
 
+  const provenance = {
+    numForSale: best.numForSale,
+    haveCount: best.haveCount,
+    wantCount: best.wantCount,
+    lowestPrice: best.lowestPrice,
+  };
+
   if (values.length > 0) {
     return {
       byCondition,
@@ -38,6 +45,7 @@ export async function priceForPressing(
       currency,
       source: "price_suggestions",
       note: null,
+      provenance,
     };
   }
 
@@ -49,6 +57,7 @@ export async function priceForPressing(
       currency,
       source: "lowest_price",
       note: `Lowest copy currently for sale (${best.numForSale} listed). Limited grading data.`,
+      provenance,
     };
   }
 
@@ -61,6 +70,7 @@ export async function priceForPressing(
       currency,
       source: "sibling_pressings",
       note: "Estimated from a similar pressing — no direct sales data for this exact one.",
+      provenance,
     };
   }
 
@@ -74,6 +84,7 @@ export async function priceForPressing(
       best.haveCount > 0 || best.wantCount > 0
         ? `No recent sales — this one rarely trades. ${best.haveCount} own it, ${best.wantCount} want it.`
         : "No market data found for this release.",
+    provenance,
   };
 }
 
