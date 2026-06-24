@@ -23,6 +23,7 @@ import {
   saveInterestEmail,
   FREE_SCANS_PER_DAY,
 } from "@/lib/local";
+import { fetchMe, saveToServerCrate } from "@/lib/account-client";
 import PriceCard from "@/components/PriceCard";
 import PressingPicker from "@/components/PressingPicker";
 import AffiliateLinks from "@/components/AffiliateLinks";
@@ -73,12 +74,17 @@ export default function ScanClient() {
   const [repriceError, setRepriceError] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [saveNote, setSaveNote] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [emailDone, setEmailDone] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setRemaining(scansRemaining()), []);
+  useEffect(() => {
+    setRemaining(scansRemaining());
+    fetchMe().then((m) => setSignedIn(Boolean(m.user)));
+  }, []);
 
   useEffect(() => {
     if (phase !== "scanning") return;
@@ -184,11 +190,27 @@ export default function ScanClient() {
     setPhase("result");
   }
 
-  function save() {
-    if (result && price) {
-      saveToCrate(result, representativeValue(price));
-      setSaved(true);
+  async function save() {
+    if (!result || !price) return;
+    const value = representativeValue(price);
+    setSaveNote("");
+    if (signedIn && selectedCandidate) {
+      const r = await saveToServerCrate({
+        releaseId: selectedCandidate.releaseId,
+        artist: selectedCandidate.artist,
+        title: selectedCandidate.title,
+        thumb: selectedCandidate.thumb,
+        value,
+        currency: price.currency,
+      });
+      if (!r.ok) {
+        setSaveNote(r.error ?? "Couldn't save — try again.");
+        return;
+      }
+    } else {
+      saveToCrate(result, value);
     }
+    setSaved(true);
   }
 
   function reset() {
@@ -396,6 +418,10 @@ export default function ScanClient() {
                 <p className="text-sm text-accent/90 card p-3 mt-4 flex gap-2 items-start">
                   <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" /> {result.narrowingPrompt}
                 </p>
+              )}
+
+              {saveNote && (
+                <p className="text-sm text-accent/90 card p-3 mt-4">{saveNote}</p>
               )}
 
               <div className="flex gap-3 mt-6">

@@ -111,6 +111,17 @@ export async function priceByReleaseId(id: number): Promise<PriceResult> {
   return priceForPressing(candidate, []);
 }
 
+/** A single representative dollar value for a price result (for crate/portfolio). */
+export function representativeValue(p: PriceResult): number | null {
+  return (
+    p.byCondition["Very Good Plus (VG+)"] ??
+    p.headline.median ??
+    p.headline.low ??
+    p.headline.high ??
+    null
+  );
+}
+
 /** Value range across plausible candidate pressings (for ambiguous matches). */
 export function valueRangeAcross(
   candidates: PressingCandidate[]
