@@ -19,6 +19,7 @@ import {
   type CrateItem as LocalItem,
 } from "@/lib/local";
 import { fetchMe, startCheckout, type Me } from "@/lib/account-client";
+import { ACCOUNTS_ENABLED } from "@/lib/flags";
 import TopBar from "@/components/TopBar";
 import Sparkline from "@/components/Sparkline";
 
@@ -217,18 +218,26 @@ export default function CratePage() {
                 <p className="text-xs text-muted mt-1">{local.length} records on this device</p>
               </div>
             )}
-            <Link
-              href="/account"
-              className="press w-full card p-4 mb-5 flex items-center gap-3 border-accent/40"
-            >
-              <UserPlus className="w-6 h-6 text-accent shrink-0" />
-              <div className="flex-1">
-                <p className="font-medium">Sign in to track value over time</p>
-                <p className="text-xs text-muted">
-                  Free — sync your crate across devices and unlock price alerts with Pro.
+            {ACCOUNTS_ENABLED ? (
+              <Link
+                href="/account"
+                className="press w-full card p-4 mb-5 flex items-center gap-3 border-accent/40"
+              >
+                <UserPlus className="w-6 h-6 text-accent shrink-0" />
+                <div className="flex-1">
+                  <p className="font-medium">Sign in to track value over time</p>
+                  <p className="text-xs text-muted">
+                    Free — sync your crate across devices and unlock price alerts with Pro.
+                  </p>
+                </div>
+              </Link>
+            ) : (
+              local.length > 0 && (
+                <p className="text-xs text-muted mb-5">
+                  Saved on this device. Accounts + price alerts are coming soon.
                 </p>
-              </div>
-            </Link>
+              )
+            )}
           </>
         )}
 

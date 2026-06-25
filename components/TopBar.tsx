@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Disc3, Layers, UserRound } from "lucide-react";
 import { crateTotal, getCrate } from "@/lib/local";
 import { fetchMe } from "@/lib/account-client";
+import { ACCOUNTS_ENABLED } from "@/lib/flags";
 
 export default function TopBar() {
   const [total, setTotal] = useState<number | null>(null);
@@ -38,15 +39,17 @@ export default function TopBar() {
               <span className="text-muted">Crate</span>
             )}
           </Link>
-          <Link
-            href="/account"
-            aria-label="Account"
-            className={`press rounded-full border p-1.5 ${
-              signedIn ? "border-up/40 text-up" : "border-border text-muted"
-            }`}
-          >
-            <UserRound className="w-4 h-4" />
-          </Link>
+          {ACCOUNTS_ENABLED && (
+            <Link
+              href="/account"
+              aria-label="Account"
+              className={`press rounded-full border p-1.5 ${
+                signedIn ? "border-up/40 text-up" : "border-border text-muted"
+              }`}
+            >
+              <UserRound className="w-4 h-4" />
+            </Link>
+          )}
         </div>
       </div>
     </header>
