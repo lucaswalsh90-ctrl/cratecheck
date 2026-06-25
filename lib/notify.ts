@@ -1,5 +1,11 @@
 // Best-effort phone push via ntfy.sh (free, no account). Set NTFY_TOPIC and
 // subscribe to that topic in the ntfy app. Never blocks or throws the request.
+//
+// Uses ntfy's JSON publish endpoint (not header-based) so emoji/UTF-8 in the
+// title work — non-ASCII HTTP headers throw, which silently broke header mode.
+
+const PRIORITY: Record<string, number> = { min: 1, low: 2, default: 3, high: 4, urgent: 5 };
+
 export async function notify(
   title: string,
   message: string,
@@ -8,14 +14,16 @@ export async function notify(
   const topic = process.env.NTFY_TOPIC;
   if (!topic) return;
   try {
-    await fetch(`https://ntfy.sh/${topic}`, {
+    await fetch("https://ntfy.sh", {
       method: "POST",
-      headers: {
-        Title: title,
-        Priority: opts?.priority ?? "default",
-        ...(opts?.tags ? { Tags: opts.tags } : {}),
-      },
-      body: message,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic,
+        title,
+        message,
+        priority: PRIORITY[opts?.priority ?? "default"],
+        ...(opts?.tags ? { tags: [opts.tags] } : {}),
+      }),
     });
   } catch {
     // notifications are non-critical — swallow errors
