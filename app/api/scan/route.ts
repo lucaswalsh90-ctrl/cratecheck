@@ -4,6 +4,7 @@ import { identifyPressings, decideConfidence } from "@/lib/identify";
 import { priceForPressing, valueRangeAcross } from "@/lib/pricing";
 import type { ExtractedFields, ScanResult } from "@/lib/types";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { notify } from "@/lib/notify";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -87,6 +88,11 @@ export async function POST(request: Request) {
       narrowingPrompt,
       message: null,
     };
+    await notify(
+      "📸 Record scanned",
+      `${best.artist} — ${best.title}`,
+      { priority: "min", tags: "vinyl_record" }
+    );
     return Response.json(result);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Scan failed";

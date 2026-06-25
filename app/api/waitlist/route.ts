@@ -1,4 +1,5 @@
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { notify } from "@/lib/notify";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,8 @@ export async function POST(request: Request) {
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return Response.json({ error: "Enter a valid email" }, { status: 400 });
   }
-  console.log(`[waitlist] ${email.toLowerCase().trim()}`);
+  const clean = email.toLowerCase().trim();
+  console.log(`[waitlist] ${clean}`);
+  await notify("🎵 New CrateCheck Pro signup", clean, { priority: "high", tags: "tada" });
   return Response.json({ ok: true });
 }
