@@ -232,11 +232,18 @@ export default function CratePage() {
                 </div>
               </Link>
             ) : (
-              local.length > 0 && (
-                <p className="text-xs text-muted mb-5">
-                  Saved on this device. Accounts + price alerts are coming soon.
-                </p>
-              )
+              <Link
+                href="/account"
+                className="press w-full card p-4 mb-5 flex items-center gap-3 border-accent/40"
+              >
+                <Sparkles className="w-6 h-6 text-accent shrink-0" />
+                <div className="flex-1">
+                  <p className="font-medium">Want price alerts on your records?</p>
+                  <p className="text-xs text-muted">
+                    Join the CrateCheck Pro waitlist — collection value tracking + alerts.
+                  </p>
+                </div>
+              </Link>
             )}
           </>
         )}
