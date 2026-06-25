@@ -3,10 +3,11 @@
 import { deflateSync } from "node:zlib";
 import { writeFileSync, mkdirSync } from "node:fs";
 
-const BG = [12, 10, 9];
-const DISC = [6, 6, 6];
-const GROOVE = [30, 26, 24];
-const AMBER = [245, 158, 11];
+// Brand: deep ink background + violet label/ring (matches the app's violet+gold theme).
+const BG = [10, 11, 16];
+const DISC = [6, 6, 8];
+const GROOVE = [25, 28, 37];
+const AMBER = [139, 124, 246]; // violet accent
 
 function colorAt(x, y, n) {
   const cx = n / 2,
@@ -90,6 +91,7 @@ const targets = [
   ["app/apple-icon.png", 180],
   ["public/icon-192.png", 192],
   ["public/icon-512.png", 512],
+  ["public/profile.png", 1024], // TikTok / Instagram profile picture
 ];
 for (const [path, size] of targets) {
   writeFileSync(path, render(size));
