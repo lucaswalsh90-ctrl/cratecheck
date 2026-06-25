@@ -65,7 +65,7 @@ export interface DiscogsRelease {
   lowest_price?: number | null;
   num_for_sale?: number;
   thumb?: string;
-  images?: { uri: string; uri150: string }[];
+  images?: { uri: string; uri150: string; type?: string }[];
 }
 
 export interface DiscogsSearchParams {
