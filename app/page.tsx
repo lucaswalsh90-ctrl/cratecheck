@@ -33,7 +33,7 @@ export default function Home() {
 
         <Link
           href="/scan"
-          className="press flex items-center gap-2 rounded-full bg-accent text-black font-semibold px-10 py-4 text-lg"
+          className="press flex items-center gap-2 rounded-full bg-accent text-white font-semibold px-10 py-4 text-lg"
         >
           Scan a record <ArrowRight className="w-5 h-5" />
         </Link>

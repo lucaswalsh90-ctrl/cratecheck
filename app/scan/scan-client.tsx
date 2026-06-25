@@ -273,7 +273,7 @@ export default function ScanClient() {
 
           <button
             onClick={handleScan}
-            className="press flex items-center justify-center gap-2 rounded-full bg-accent text-black font-semibold py-4 text-lg mt-6"
+            className="press flex items-center justify-center gap-2 rounded-full bg-accent text-white font-semibold py-4 text-lg mt-6"
           >
             <ScanLine className="w-5 h-5" /> Identify record
           </button>
@@ -330,7 +330,7 @@ export default function ScanClient() {
                     setEmailDone(true);
                   }
                 }}
-                className="press rounded-lg bg-accent text-black font-medium px-4 py-2 text-sm"
+                className="press rounded-lg bg-accent text-white font-medium px-4 py-2 text-sm"
               >
                 Get early access
               </button>
@@ -353,7 +353,7 @@ export default function ScanClient() {
           </p>
           <button
             onClick={reset}
-            className="press rounded-full bg-accent text-black font-medium px-6 py-3"
+            className="press rounded-full bg-accent text-white font-medium px-6 py-3"
           >
             Try again
           </button>
@@ -371,17 +371,30 @@ export default function ScanClient() {
 
           {b && (
             <>
-              <div className="flex gap-4 items-center mb-5 reveal">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={b.thumb ?? "/vinyl-placeholder.svg"}
-                  alt=""
-                  className="w-20 h-20 rounded-lg object-cover bg-surface-2"
-                />
-                <div className="min-w-0">
-                  <h1 className="font-display text-xl font-bold truncate">{b.artist}</h1>
-                  <p className="text-muted truncate">{b.title}</p>
-                  <ConfidenceBadge confidence={result.confidence} />
+              <div className="relative overflow-hidden rounded-2xl mb-5 reveal border border-border">
+                {/* blurred album-art backdrop (free Discogs image) */}
+                {(b.cover ?? b.thumb) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={b.cover ?? b.thumb ?? ""}
+                    alt=""
+                    aria-hidden
+                    className="absolute inset-0 w-full h-full object-cover opacity-30 blur-2xl scale-125"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/40" />
+                <div className="relative flex gap-4 items-center p-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={b.cover ?? b.thumb ?? "/vinyl-placeholder.svg"}
+                    alt={`${b.artist} — ${b.title}`}
+                    className="w-24 h-24 rounded-lg object-cover bg-surface-2 shadow-2xl ring-1 ring-white/10 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h1 className="font-display text-xl font-bold truncate">{b.artist}</h1>
+                    <p className="text-muted truncate">{b.title}</p>
+                    <ConfidenceBadge confidence={result.confidence} />
+                  </div>
                 </div>
               </div>
 
@@ -428,7 +441,7 @@ export default function ScanClient() {
                 <button
                   onClick={save}
                   disabled={saved}
-                  className="press flex-1 flex items-center justify-center gap-2 rounded-full bg-accent text-black py-3 font-semibold disabled:opacity-70"
+                  className="press flex-1 flex items-center justify-center gap-2 rounded-full bg-accent text-white py-3 font-semibold disabled:opacity-70"
                 >
                   {saved ? (
                     <>
@@ -453,7 +466,7 @@ export default function ScanClient() {
           {!b && (
             <button
               onClick={reset}
-              className="mt-4 press rounded-full bg-accent text-black px-6 py-3 font-medium"
+              className="mt-4 press rounded-full bg-accent text-white px-6 py-3 font-medium"
             >
               Try another photo
             </button>
@@ -474,7 +487,7 @@ export default function ScanClient() {
         </div>
         <button
           onClick={() => fileRef.current?.click()}
-          className="press flex items-center gap-2 rounded-full bg-accent text-black font-semibold px-8 py-4 text-lg"
+          className="press flex items-center gap-2 rounded-full bg-accent text-white font-semibold px-8 py-4 text-lg"
         >
           <Camera className="w-5 h-5" /> Take photo
         </button>

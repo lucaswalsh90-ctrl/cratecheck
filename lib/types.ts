@@ -50,6 +50,7 @@ export interface PressingCandidate {
   catno: string | null;
   formats: string[];
   thumb: string | null;
+  cover: string | null; // larger cover image for the hero (free, from Discogs)
   haveCount: number;
   wantCount: number;
   lowestPrice: number | null;

@@ -174,6 +174,7 @@ function scoreCandidate(
     catno: rel.labels?.[0]?.catno ?? search.catno ?? null,
     formats: relFormats,
     thumb: rel.images?.[0]?.uri150 ?? rel.thumb ?? search.thumb ?? null,
+    cover: rel.images?.[0]?.uri ?? rel.images?.[0]?.uri150 ?? search.cover_image ?? rel.thumb ?? null,
     haveCount: rel.community?.have ?? search.community?.have ?? 0,
     wantCount: rel.community?.want ?? search.community?.want ?? 0,
     lowestPrice: rel.lowest_price ?? null,

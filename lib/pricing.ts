@@ -101,6 +101,7 @@ export async function priceByReleaseId(id: number): Promise<PriceResult> {
     catno: rel.labels?.[0]?.catno ?? null,
     formats: (rel.formats ?? []).flatMap((f) => [f.name, ...(f.descriptions ?? [])]),
     thumb: rel.images?.[0]?.uri150 ?? rel.thumb ?? null,
+    cover: rel.images?.[0]?.uri ?? rel.images?.[0]?.uri150 ?? rel.thumb ?? null,
     haveCount: rel.community?.have ?? 0,
     wantCount: rel.community?.want ?? 0,
     lowestPrice: rel.lowest_price ?? null,

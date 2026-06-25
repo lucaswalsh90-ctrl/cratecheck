@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0908;
-  --surface: #1a1715;
-  --surface-2: #262220;
-  --foreground: #f5f3f0;
-  --muted: #a39c94;
-  --accent: #f59e0b;
-  --accent-2: #fbbf24;
+  /* Deep cool "after-hours record shop" ink */
+  --background: #0a0b10;
+  --surface: #15171f;
+  --surface-2: #1e212c;
+  --foreground: #f3f4f7;
+  --muted: #969db0;
+  /* Violet = brand / actions */
+  --accent: #8b7cf6;
+  --accent-2: #a78bfa;
+  /* Gold = money / value only */
   --gold: #f5c451;
+  /* Semantic movement */
   --up: #34d399;
-  --down: #f87171;
-  --border: #3a342f;
+  --down: #fb7185;
+  --border: #2a2f3c;
 }
 
 @theme inline {
@@ -37,15 +41,13 @@ body {
   color: var(--foreground);
 }
 
-/* Premium dark depth: a faint warm vignette behind everything */
+/* Premium dark depth: a faint cool violet aurora behind everything */
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  background-image: radial-gradient(
-    120% 80% at 50% -10%,
-    rgba(245, 158, 11, 0.08),
-    transparent 60%
-  );
+  background-image:
+    radial-gradient(110% 70% at 50% -10%, rgba(139, 124, 246, 0.12), transparent 60%),
+    radial-gradient(80% 50% at 90% 10%, rgba(245, 196, 81, 0.05), transparent 55%);
   background-attachment: fixed;
 }
 
@@ -53,26 +55,27 @@ body {
   font-family: var(--font-display), var(--font-geist-sans), sans-serif;
 }
 
-/* Subtle top highlight + elevation on cards */
+/* Cards: subtle top highlight + elevation */
 .card {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--border);
   border-radius: 1rem;
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
-    0 8px 24px -12px rgba(0, 0, 0, 0.6);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+    0 10px 30px -14px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
 }
 
-/* ---- Vinyl record mark: real grooves ---- */
+/* ---- Vinyl record mark: real grooves, violet label ---- */
 .vinyl {
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 50%, transparent 0 7%, var(--accent) 7% 18%, transparent 18% 19%),
-    repeating-radial-gradient(circle at 50% 50%, #0a0908 0 2px, #1a1614 2px 4px),
-    #060504;
+    repeating-radial-gradient(circle at 50% 50%, #0a0b10 0 2px, #191c25 2px 4px),
+    #050608;
   box-shadow:
-    inset 0 0 0 2px rgba(245, 158, 11, 0.5),
-    0 10px 30px -8px rgba(0, 0, 0, 0.7);
+    inset 0 0 0 2px rgba(139, 124, 246, 0.55),
+    0 12px 34px -10px rgba(0, 0, 0, 0.75);
   position: relative;
 }
 .vinyl::after {
@@ -80,12 +83,10 @@ body {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: linear-gradient(125deg, rgba(255, 255, 255, 0.1), transparent 45%);
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.12), transparent 45%);
 }
 
-@keyframes spin-record {
-  to { transform: rotate(360deg); }
-}
+@keyframes spin-record { to { transform: rotate(360deg); } }
 .record-spin { animation: spin-record 1.5s linear infinite; }
 
 /* ---- Motion ---- */
@@ -99,18 +100,14 @@ body {
 .reveal-3 { animation-delay: 0.19s; }
 
 @keyframes shimmer {
-  0% { opacity: 0.5; }
-  50% { opacity: 1; }
-  100% { opacity: 0.5; }
+  0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; }
 }
 .shimmer { animation: shimmer 1.4s ease-in-out infinite; }
 
-.press {
-  transition: transform 0.12s ease, filter 0.12s ease;
-}
+.press { transition: transform 0.12s ease, filter 0.12s ease; }
 .press:active { transform: scale(0.97); }
 
-/* ---- Condition slider ---- */
+/* ---- Condition slider (violet) ---- */
 input[type="range"].cond-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -122,8 +119,7 @@ input[type="range"].cond-slider {
 input[type="range"].cond-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 26px;
-  height: 26px;
+  width: 26px; height: 26px;
   border-radius: 50%;
   background: #fff;
   border: 4px solid var(--accent);
@@ -131,8 +127,7 @@ input[type="range"].cond-slider::-webkit-slider-thumb {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 input[type="range"].cond-slider::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
+  width: 26px; height: 26px;
   border-radius: 50%;
   background: #fff;
   border: 4px solid var(--accent);

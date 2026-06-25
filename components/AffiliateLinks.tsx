@@ -26,7 +26,7 @@ export default function AffiliateLinks({ candidate }: { candidate: PressingCandi
           rel="noopener noreferrer nofollow sponsored"
           className={`press flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-medium border ${
             primary
-              ? "bg-accent text-black border-accent"
+              ? "bg-accent text-white border-accent"
               : "bg-surface text-foreground border-border"
           }`}
         >

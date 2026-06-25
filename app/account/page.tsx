@@ -54,7 +54,7 @@ export default function AccountPage() {
             {me.user.plan !== "pro" && (
               <button
                 onClick={upgrade}
-                className="press rounded-full bg-accent text-black font-semibold px-8 py-3"
+                className="press rounded-full bg-accent text-white font-semibold px-8 py-3"
               >
                 Upgrade to Pro — $3.99/mo
               </button>
@@ -106,7 +106,7 @@ export default function AccountPage() {
               <button
                 onClick={submit}
                 disabled={busy}
-                className="press rounded-full bg-accent text-black font-semibold py-3 disabled:opacity-60"
+                className="press rounded-full bg-accent text-white font-semibold py-3 disabled:opacity-60"
               >
                 {busy ? "Sending…" : "Email me a sign-in link"}
               </button>

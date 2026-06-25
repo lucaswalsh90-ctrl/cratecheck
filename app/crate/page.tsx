@@ -317,7 +317,7 @@ function EmptyState() {
       <p className="text-muted">No records saved yet.</p>
       <Link
         href="/scan"
-        className="press flex items-center gap-2 rounded-full bg-accent text-black font-medium px-6 py-3"
+        className="press flex items-center gap-2 rounded-full bg-accent text-white font-medium px-6 py-3"
       >
         <Camera className="w-4 h-4" /> Scan your first record
       </Link>
