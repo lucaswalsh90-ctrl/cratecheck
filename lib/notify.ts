@@ -11,8 +11,9 @@ export async function notify(
   message: string,
   opts?: { priority?: "min" | "low" | "default" | "high" | "urgent"; tags?: string }
 ): Promise<void> {
-  const topic = process.env.NTFY_TOPIC;
-  if (!topic) return;
+  // Obscure default topic so it works without env config; override via NTFY_TOPIC.
+  // Not secret-sensitive — it only carries low-stakes activity pings.
+  const topic = process.env.NTFY_TOPIC || "cratecheck-198613333968";
   try {
     await fetch("https://ntfy.sh", {
       method: "POST",
