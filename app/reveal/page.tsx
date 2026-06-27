@@ -16,7 +16,7 @@ interface Card {
   cover: string | null;
 }
 
-type Step = "hook" | "cover" | "scan" | "value" | "cta";
+type Step = "hook" | "cover" | "scan" | "guess" | "value" | "cta";
 const HOOKS = [
   "I almost left this in the dollar bin",
   "$1 bin. Watch this.",
@@ -57,9 +57,10 @@ export default function RevealPage() {
     const at = (ms: number, s: Step) => timers.current.push(setTimeout(() => setStep(s), ms));
     at(1600, "cover");
     at(3200, "scan");
-    at(5000, "value");
-    at(8200, "cta");
-    timers.current.push(setTimeout(() => runSequence(), 11000)); // loop
+    at(5000, "guess");
+    at(7600, "value");
+    at(10800, "cta");
+    timers.current.push(setTimeout(() => runSequence(), 13800)); // loop
   }, []);
 
   useEffect(() => {
@@ -109,6 +110,22 @@ export default function RevealPage() {
           ) : (
             <p className="font-display text-2xl font-bold">{card.artist}</p>
           )}
+        </div>
+      )}
+
+      {step === "guess" && (
+        <div key="guess" className="reveal flex flex-col items-center gap-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={card.cover ?? "/vinyl-placeholder.svg"}
+            alt=""
+            className="w-56 h-56 rounded-2xl object-cover shadow-2xl ring-1 ring-white/10"
+          />
+          <p className="font-display text-2xl font-bold">{card.artist}</p>
+          <p className="font-display text-4xl font-bold text-accent leading-tight max-w-xs">
+            What&apos;s it worth?
+          </p>
+          <p className="text-lg text-muted">drop your guess 👇</p>
         </div>
       )}
 
