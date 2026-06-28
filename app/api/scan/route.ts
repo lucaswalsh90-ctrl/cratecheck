@@ -9,6 +9,9 @@ import { notify } from "@/lib/notify";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+// Throttle the "scans are failing" alert so a real outage pings once, not 1000x.
+let lastErrorPing = 0;
+
 export async function POST(request: Request) {
   // Abuse guard FIRST — before any Anthropic/Discogs spend.
   const verdict = checkRateLimit(getClientIp(request));
@@ -97,6 +100,12 @@ export async function POST(request: Request) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Scan failed";
     const status = /ANTHROPIC_API_KEY|DISCOGS_TOKEN/.test(msg) ? 503 : 500;
+    // Founder alert: a scan broke (likely out of Anthropic credits or an API down).
+    // Throttled to once / 30 min so an outage doesn't spam.
+    if (Date.now() - lastErrorPing > 30 * 60 * 1000) {
+      lastErrorPing = Date.now();
+      await notify("⚠️ CrateCheck scans are failing", msg, { priority: "urgent", tags: "warning" });
+    }
     return Response.json({ error: msg }, { status });
   }
 }
