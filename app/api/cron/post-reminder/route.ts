@@ -22,6 +22,13 @@ async function run(request: Request) {
   const rec = p.record ? `${p.record.artist} — ${p.record.title} ($${p.record.value})` : "tap ↻ for a record";
   const app = process.env.APP_BASE_URL || "https://cratecheck-one.vercel.app";
 
+  // Sunday = weekly performance check-in (folded into the daily push to stay within
+  // the free-plan cron limit). UTC day 0 = Sunday.
+  const weekly =
+    new Date().getUTCDay() === 0
+      ? `\n\n———\n📊 WEEKLY CHECK-IN: reply to Claude with this week's views / likes / comments and I'll analyze what's working + adjust the plan (or pivot if it's flat).`
+      : "";
+
   const message =
     `Format: ${p.format}\n` +
     `🎥 Ready video: ${app}/reveal-clip.mp4\n` +
@@ -29,7 +36,8 @@ async function run(request: Request) {
     `Record: ${rec}\n\n` +
     `Caption: ${p.caption}\n\n` +
     `Hashtags: ${p.hashtags}\n\n` +
-    `Pin this comment: ${p.pin}`;
+    `Pin this comment: ${p.pin}` +
+    weekly;
 
   await notify("🎬 Today's CrateCheck post is ready", message, { priority: "high", tags: "clapper" });
   return Response.json({ ok: true, post: p });
