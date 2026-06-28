@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/reprice",
       "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/post-reminder",
+      "schedule": "0 22 * * *"
     }
   ]
 }
