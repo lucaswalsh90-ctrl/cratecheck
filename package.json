@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "content": "node --env-file=.env.local scripts/content-engine.mjs"
+    "content": "node --env-file=.env.local scripts/content-engine.mjs",
+    "clip": "node scripts/render-reveal.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.105.0",
