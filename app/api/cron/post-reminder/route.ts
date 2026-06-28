@@ -20,11 +20,13 @@ async function run(request: Request) {
 
   const p = await generateDailyPost();
   const rec = p.record ? `${p.record.artist} — ${p.record.title} ($${p.record.value})` : "tap ↻ for a record";
+  const app = process.env.APP_BASE_URL || "https://cratecheck-one.vercel.app";
 
   const message =
     `Format: ${p.format}\n` +
-    `Record: ${rec}\n` +
-    `Open: ${p.link}\n\n` +
+    `🎥 Ready video: ${app}/reveal-clip.mp4\n` +
+    `(or screen-record ${p.link})\n` +
+    `Record: ${rec}\n\n` +
     `Caption: ${p.caption}\n\n` +
     `Hashtags: ${p.hashtags}\n\n` +
     `Pin this comment: ${p.pin}`;
