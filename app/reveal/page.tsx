@@ -29,7 +29,14 @@ export default function RevealPage() {
   const [step, setStep] = useState<Step>("hook");
   const [hook, setHook] = useState(HOOKS[0]);
   const [loading, setLoading] = useState(true);
+  const [clean, setClean] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setClean(new URLSearchParams(window.location.search).has("clean"));
+    }
+  }, []);
 
   const loadHighValue = useCallback(async () => {
     setLoading(true);
@@ -78,14 +85,16 @@ export default function RevealPage() {
 
   return (
     <div className="fixed inset-0 bg-background overflow-hidden flex flex-col items-center justify-center text-center px-8">
-      {/* Replay / new record (corner — crop this out when posting, or just trim) */}
-      <button
-        onClick={loadHighValue}
-        className="absolute top-5 right-5 z-30 text-muted/60 press"
-        aria-label="New record"
-      >
-        <RefreshCw className="w-5 h-5" />
-      </button>
+      {/* Replay / new record (hidden in ?clean recording mode) */}
+      {!clean && (
+        <button
+          onClick={loadHighValue}
+          className="absolute top-5 right-5 z-30 text-muted/60 press"
+          aria-label="New record"
+        >
+          <RefreshCw className="w-5 h-5" />
+        </button>
+      )}
 
       {step === "hook" && (
         <p key="hook" className="reveal font-display text-5xl font-bold leading-tight max-w-md">
