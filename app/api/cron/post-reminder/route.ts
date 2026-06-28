@@ -1,9 +1,12 @@
 import { notify } from "@/lib/notify";
+import { generateDailyPost } from "@/lib/agent";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
-// Daily "go post" reminder, pushed to the phone via ntfy. Triggered by Vercel Cron
-// (which sends a vercel-cron user-agent); also fire-able with ?secret=CRON_SECRET.
+// Daily content agent: generates the day's post (format + niche record + copy) and
+// pushes the whole ready-to-execute plan to the phone via ntfy. Triggered by Vercel
+// Cron (vercel-cron user-agent); also fire-able with ?secret=CRON_SECRET.
 function authorized(request: Request): boolean {
   const ua = request.headers.get("user-agent") ?? "";
   if (ua.includes("vercel-cron")) return true;
@@ -14,12 +17,20 @@ function authorized(request: Request): boolean {
 
 async function run(request: Request) {
   if (!authorized(request)) return Response.json({ error: "Unauthorized" }, { status: 401 });
-  await notify(
-    "🎬 Time to post your CrateCheck clip",
-    "Open /reveal (or /studio) → screen-record → post with a trending sound. ~2 min. Keep the streak going.",
-    { priority: "high", tags: "clapper" }
-  );
-  return Response.json({ ok: true });
+
+  const p = await generateDailyPost();
+  const rec = p.record ? `${p.record.artist} — ${p.record.title} ($${p.record.value})` : "tap ↻ for a record";
+
+  const message =
+    `Format: ${p.format}\n` +
+    `Record: ${rec}\n` +
+    `Open: ${p.link}\n\n` +
+    `Caption: ${p.caption}\n\n` +
+    `Hashtags: ${p.hashtags}\n\n` +
+    `Pin this comment: ${p.pin}`;
+
+  await notify("🎬 Today's CrateCheck post is ready", message, { priority: "high", tags: "clapper" });
+  return Response.json({ ok: true, post: p });
 }
 
 export async function GET(request: Request) {
