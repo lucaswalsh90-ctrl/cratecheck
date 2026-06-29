@@ -65,7 +65,9 @@ export async function buildPostSet(count = 5): Promise<PostCard[]> {
         const rel = await getRelease(cand.id);
         const primary = rel.images?.find((i) => i.type === "primary");
         const cover = cand.cover_image ?? primary?.uri ?? rel.images?.[0]?.uri ?? cand.thumb ?? null;
-        if (!cover || rel.lowest_price == null) continue;
+        // Need a cover, a price, AND real supply (>=3 copies) so the value reflects
+        // an actual market — not one inflated lone listing that we can't defend.
+        if (!cover || rel.lowest_price == null || (rel.num_for_sale ?? 0) < 3) continue;
         const subBits = [rel.year, rel.country, rel.labels?.[0]?.name].filter(Boolean);
         const card: PostCard = { artist: p.artist, title: p.title, sub: subBits.join(" · "), value: rel.lowest_price, cover };
         if (best == null || (card.value ?? 0) > (best.value ?? 0)) best = card;
