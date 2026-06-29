@@ -41,34 +41,37 @@ function shuffle<T>(a: T[]): T[] {
  * HIGHEST-value pressing that still has a proper cover — so the "worth a lot"
  * number is real and the surprise lands.
  */
+// Only feature records whose best pressing is genuinely surprising — a $6 reissue
+// kills the "secretly worth a fortune" hook.
+const MIN_VALUE = 25;
+
 export async function buildPostSet(count = 5): Promise<PostCard[]> {
-  const picks = shuffle(SEED).slice(0, Math.min(count + 4, SEED.length));
+  const picks = shuffle(SEED); // try the whole list until we get enough good ones
   const cards: PostCard[] = [];
   for (const p of picks) {
     if (cards.length >= count) break;
     try {
       const results = await searchReleases({ artist: p.artist, release_title: p.title });
       if (!results.length) continue;
-      // Hydrate the few most-owned pressings (they have data + real cover scans),
-      // then pick the priciest one that has a front cover.
-      const candidates = [...results]
-        .sort((a, b) => (b.community?.have ?? 0) - (a.community?.have ?? 0))
-        .slice(0, 3);
+      // Hydrate a mix: the most-owned pressings (good cover scans) AND the oldest
+      // ones (originals are scarce + valuable, often missed by have-count alone).
+      const byHave = [...results].sort((a, b) => (b.community?.have ?? 0) - (a.community?.have ?? 0)).slice(0, 3);
+      const oldest = [...results].filter((r) => r.year).sort((a, b) => Number(a.year) - Number(b.year)).slice(0, 2);
+      const seen = new Set<number>();
+      const candidates = [...byHave, ...oldest].filter((c) => !seen.has(c.id) && seen.add(c.id)).slice(0, 5);
 
       let best: PostCard | null = null;
       for (const cand of candidates) {
         const rel = await getRelease(cand.id);
         const primary = rel.images?.find((i) => i.type === "primary");
         const cover = cand.cover_image ?? primary?.uri ?? rel.images?.[0]?.uri ?? cand.thumb ?? null;
-        if (!cover) continue;
-        const value = rel.lowest_price ?? null;
+        if (!cover || rel.lowest_price == null) continue;
         const subBits = [rel.year, rel.country, rel.labels?.[0]?.name].filter(Boolean);
-        const card: PostCard = { artist: p.artist, title: p.title, sub: subBits.join(" · "), value, cover };
-        // Prefer the highest real value; keep a covered fallback if none priced yet.
-        if (value != null && (best == null || best.value == null || value > best.value)) best = card;
-        else if (best == null) best = card;
+        const card: PostCard = { artist: p.artist, title: p.title, sub: subBits.join(" · "), value: rel.lowest_price, cover };
+        if (best == null || (card.value ?? 0) > (best.value ?? 0)) best = card;
       }
-      if (best && best.value != null) cards.push(best);
+      // Only keep records with a genuinely surprising value.
+      if (best && best.value != null && best.value >= MIN_VALUE) cards.push(best);
     } catch {
       // skip on error; keep going
     }
